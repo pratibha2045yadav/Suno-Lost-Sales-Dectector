@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUNO - Lost Sales Detector</title>
+</head>
+<body>
+
+    <h1>SUNO</h1>
+    <p>Your business. Every customer's voice.</p>
+
+</body><style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f6f4ff;
+        color: #29243b;
+    }
+
+    header {
+        background: #ffffff;
+        padding: 20px 35px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e8e4f2;
+    }
+
+    header h2 {
+        color: #7655d9;
+        margin: 0;
+    }
+
+    main {
+        max-width: 850px;
+        margin: 45px auto;
+        padding: 20px;
+    }
+
+    .welcome {
+        margin-bottom: 30px;
+    }
+
+    .welcome h1 {
+        font-size: 32px;
+    }
+
+    .card {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    }
+
+    .record-button {
+        background: #7655d9;
+        color: white;
+        border: none;
+        padding: 16px 28px;
+        border-radius: 12px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .record-button:hover {
+        background: #6040bd;
+    }
+    #status {
+    color: #7655d9;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+#transcript {
+    background: #f6f4ff;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+#demandSummary p,
+#requestList p {
+    padding: 12px;
+    background: #f6f4ff;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+</style>
+
+<header>
+    <h2>SUNO.</h2>
+    <span>Business Dashboard</span>
+</header>
+
+<main>
+    <section class="welcome">
+        <h1>Welcome to SUNO</h1>
+        <p>Capture missed sales. Understand customer demand. Make smarter stock decisions.</p>
+        <p>Let's understand what your customers really want.</p>
+    </section>
+
+    <section class="card">
+        <h2>Record a customer request</h2>
+        <p>Tell SUNO what your customers are asking for.</p>
+        <button class="record-button" id="recordBtn">Start Recording</button>
+
+<p id="status">Ready to record a customer request.</p>
+<p id="transcript">Your recorded request will appear here.</p>
+<script>
+const recordBtn = document.getElementById("recordBtn");
+const statusText = document.getElementById("status");
+const transcriptBox = document.getElementById("transcript");
+
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+if (!SpeechRecognition) {
+    statusText.textContent =
+        "Speech recognition is not supported in this browser.";
+    recordBtn.disabled = true;
+} else {
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "hi-IN";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recordBtn.addEventListener("click", () => {
+        statusText.textContent = "Listening...";
+        recordBtn.textContent = " Listening...";
+        recognition.start();
+    });
+    const demandTotals = {};
+recognition.onresult = (event) => {
+    const spokenText = event.results[0][0].transcript;
+
+    transcriptBox.textContent = "You said: " + spokenText;
+
+    const request = document.createElement("p");
+    request.textContent = spokenText;
+    const requestList = document.getElementById("requestList");
+const parts = spokenText.split(" ");
+
+const quantity = parts[0];
+
+const unitWords = ["kg", "kilo", "किलो", "gram", "ग्राम", "packet", "पैकेट", "piece", "pieces", "पीस", "litre", "liter", "लीटर"];
+
+const unit = unitWords.includes((parts[1] || "").toLowerCase()) ? parts[1] : "";
+
+const product = parts.slice(unit ? 2 : 1).join(" ");
+
+const details = document.createElement("p");
+
+requestList.appendChild(details);
+    
+    const emptyMessage = document.getElementById("emptyMessage");
+if (emptyMessage) {
+    emptyMessage.remove();
+}
+const quantityNumber = parseFloat(quantity);
+if (isNaN(quantityNumber)) {
+    statusText.textContent = "Please start with a number.";
+    return;
+}
+
+
+if (!demandTotals[product]) {
+    demandTotals[product] = {
+        quantity: 0,
+        unit: unit
+    };
+}
+
+demandTotals[product].quantity += quantityNumber;
+
+const demandSummary = document.getElementById("demandSummary");
+demandSummary.textContent = "";
+
+for (const item in demandTotals) {
+    const summary = document.createElement("p");
+    summary.textContent = item + ": " + demandTotals[item].quantity + " " + demandTotals[item].unit;
+    demandSummary.appendChild(summary);
+}
+    requestList.appendChild(request);
+
+    statusText.textContent = "Voice captured successfully!";
+};
+    
+
+    recognition.onerror = () => {
+        statusText.textContent =
+            "Could not capture voice. Please try again.";
+    };
+
+    recognition.onend = () => {
+        recordBtn.textContent = "Start Recording";
+    };
+}
+</script>
+    </section>
+
+    <section class="card">
+        <h2>Your demand overview</h2>
+        <h3>Total Product Demand</h3>
+<div id="demandSummary">
+    <p>No demand data yet.</p>
+</div>
+
+        <div id="requestList">
+    
+    <p id="emptyMessage">No customer requests recorded yet.</p>
+</div>
+    </section>
+</main>
+</html>
